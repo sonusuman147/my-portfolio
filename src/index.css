@@ -317,8 +317,6 @@ html.light .cursor-glow {
 html.light { --bg: #F3F5FC; --bg-elevated-2: #E8ECF7; }
 html.light[data-color-theme] { --text-muted: #4B5670; }
 #root { isolation: isolate; }
-.aurora-background { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.aurora-mesh { position: absolute; inset: -20%; opacity: .32; background: radial-gradient(ellipse at 20% 30%, var(--accent-2), transparent 48%), radial-gradient(ellipse at 80% 60%, var(--accent-3), transparent 45%), radial-gradient(ellipse at 45% 90%, var(--accent), transparent 48%); filter: blur(65px); animation: auroraDrift 24s ease-in-out infinite alternate; }
 #root > div { background-color: transparent; }
 #home { background-color: transparent; }
 h1, h2 { background-image: var(--aurora-gradient); background-size: 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent !important; animation: gradientFlow 14s ease-in-out infinite alternate; }
@@ -332,21 +330,18 @@ a[aria-label] svg { transition: filter .3s, color .3s, transform .3s; }
 a[aria-label]:hover svg { color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-2)); transform: translateY(-2px); }
 .cursor-glow { background: radial-gradient(circle, var(--accent-soft), var(--accent-2-soft) 35%, transparent 68%); }
 .bg-bg, .bg-surface, .bg-surface2, header, article { transition-property: background-color, border-color, color, box-shadow, transform; transition-duration: .4s; }
-@keyframes auroraDrift { to { transform: translate3d(5%, -4%, 0) rotate(8deg) scale(1.1); } }
 @keyframes gradientFlow { to { background-position: 100% 50%; } }
 @keyframes borderOrbit { to { --border-angle: 360deg; } }
-@media (max-width: 767px) { .aurora-mesh { filter: blur(35px); opacity: .22; } }
-@media (prefers-reduced-motion: reduce) { .aurora-mesh, h1, h2, .btn-glow, .project-motion::before, .portrait-frame::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { h1, h2, .btn-glow, .project-motion::before, .portrait-frame::after { animation: none !important; } }
 .aurora-orb { position: absolute; width: 150px; height: 150px; right: -25px; bottom: -35px; z-index: 20; pointer-events: auto; }
 .aurora-orb span { position: absolute; inset: 25%; border-radius: 50%; background: var(--aurora-gradient); filter: blur(25px); opacity: .35; }
 .aurora-orb canvas { position: relative; }
 @media (max-width: 767px), (prefers-reduced-motion: reduce) { .aurora-orb { display: none; } }
 html.light #home p, html.light #home a[aria-label] { color: var(--text-muted); }
-html.light .aurora-mesh { opacity: .16; }
 h1.stagger-in { animation: heroReveal .85s cubic-bezier(.22,1,.36,1) both, gradientFlow 14s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
   h1.stagger-in { animation: none; opacity: 1; }
-  .aurora-mesh, .project-motion::before, .portrait-frame::after, .btn-glow, h2 { animation: none; }
+  .project-motion::before, .portrait-frame::after, .btn-glow, h2 { animation: none; }
 }
 
 /* Neon Teal uses the existing shared animations and color consumers. */
@@ -395,3 +390,22 @@ html[data-color-theme="neon-teal"] #home .btn-glow { box-shadow: 0 8px 28px var(
 @property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #8B5CF6; }
 @property --accent-3 { syntax: '<color>'; inherits: true; initial-value: #EC4899; }
 html { transition: --accent .45s ease, --accent-2 .45s ease, --accent-3 .45s ease; }
+
+/* One background scene shares the active theme palette with the interface. */
+.data-background { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #050914; contain: strict; }
+.data-background > div, .data-background > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.data-background > canvas { opacity: .85; }
+.data-clouds { background: radial-gradient(ellipse at 12% 25%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 55%), radial-gradient(ellipse at 85% 70%, color-mix(in srgb, var(--accent-3) 12%, transparent), transparent 50%); transform: scale(1.2); filter: blur(45px); animation: dataCloudDrift 35s ease-in-out infinite alternate; }
+.data-aurora { background: conic-gradient(from 210deg at 65% 30%, transparent 0deg, color-mix(in srgb, var(--accent) 12%, transparent) 30deg, transparent 70deg, color-mix(in srgb, var(--accent-2) 16%, transparent) 120deg, transparent 170deg); filter: blur(35px); transform: scale(1.4); animation: dataWave 26s ease-in-out infinite alternate; mask-image: linear-gradient(transparent, #000 15%, #000 75%, transparent); }
+.data-grid { background-image: linear-gradient(color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px); background-size: 75px 75px; transform: perspective(700px) rotateX(65deg) scale(2); transform-origin: center bottom; mask-image: linear-gradient(transparent 30%, #000); animation: dataGridTravel 40s linear infinite; opacity: .45; }
+.data-light { background: radial-gradient(ellipse at var(--light-x, 50%) var(--light-y, 30%), color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%), linear-gradient(180deg, #05091433, transparent 35%, #05091488); }
+html.light .data-light { background: radial-gradient(ellipse at var(--light-x, 50%) var(--light-y, 30%), color-mix(in srgb, var(--accent) 6%, transparent), transparent 55%); }
+@keyframes dataCloudDrift { to { transform: translate3d(4%, -5%, 0) scale(1.25); } }
+@keyframes dataWave { to { transform: translate3d(-4%, 4%, 0) rotate(-12deg) scale(1.5); } }
+@keyframes dataGridTravel { to { background-position: 0 75px; } }
+@media (max-width: 767px) { .data-clouds, .data-aurora { filter: blur(25px); } .data-grid { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .data-background > div { animation: none; } }
+html.light .data-background { background: #F0F4FA; }
+html.light .data-background > canvas { opacity: .5; }
+html.light .data-clouds, html.light .data-aurora { opacity: .45; }
+.data-background[data-paused="true"] > div { animation-play-state: paused; }
