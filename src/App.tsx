@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTheme } from "./hooks/useTheme";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -22,10 +22,10 @@ function App() {
     return sessionStorage.getItem("portfolio_booted") !== "true";
   });
 
-  const handleLoaderComplete = () => {
+  const handleLoaderComplete = useCallback(() => {
     sessionStorage.setItem("portfolio_booted", "true");
     setLoading(false);
-  };
+  }, []);
 
   // Stop scrolling while loader is active
   useEffect(() => {

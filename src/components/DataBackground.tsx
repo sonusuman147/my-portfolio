@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { usePointerFine } from "../hooks/usePointerFine";
 
@@ -17,7 +17,7 @@ export default function DataBackground() {
   const isFine = usePointerFine();
   
   // Parallax offset for the background
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isFine || reduced) return;
@@ -38,11 +38,8 @@ export default function DataBackground() {
       currentX += (targetX - currentX) * 0.05;
       currentY += (targetY - currentY) * 0.05;
       
-      setOffset({
-        // Shift by up to 20px
-        x: currentX * 20,
-        y: currentY * 20
-      });
+      if (gridRef.current) gridRef.current.style.transform = `translate3d(${-currentX * 20}px, ${-currentY * 20}px, 0)`;
+      if (canvasRef.current) canvasRef.current.style.transform = `translate3d(${-currentX * 30}px, ${-currentY * 30}px, 0)`;
       
       frameId = requestAnimationFrame(tick);
     };
@@ -92,7 +89,7 @@ export default function DataBackground() {
       
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.max(18, Math.floor((width * height) / density));
+      const count = Math.min(isMobile ? 45 : 90, Math.max(18, Math.floor((width * height) / density)));
       points = Array.from({ length: count }, () => ({
         x: Math.random() * (width + overscan * 2),
         y: Math.random() * (height + overscan * 2),
@@ -146,7 +143,7 @@ export default function DataBackground() {
       }
       ctx.globalAlpha = 1;
 
-      frame = requestAnimationFrame(draw);
+      if (!document.hidden) frame = requestAnimationFrame(draw);
     };
 
     resize();
@@ -155,14 +152,17 @@ export default function DataBackground() {
       draw();
       cancelAnimationFrame(frame);
     } else {
-      frame = requestAnimationFrame(draw);
+      if (!document.hidden) frame = requestAnimationFrame(draw);
     }
 
     const onResize = () => resize();
+    const onVisibility = () => { if (!document.hidden && !reduced) frame = requestAnimationFrame(draw); };
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", onResize);
 
     return () => {
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(frame);
     };
   }, [reduced]);
@@ -170,15 +170,16 @@ export default function DataBackground() {
   return (
     <>
       <div 
+        ref={gridRef}
         className="fixed inset-[-50px] -z-30 pointer-events-none bg-grid bg-[length:40px_40px] opacity-70 transition-transform duration-[50ms] ease-linear" 
         aria-hidden="true"
-        style={{ transform: `translate3d(${-offset.x}px, ${-offset.y}px, 0)` }}
+
       />
       <canvas
         ref={canvasRef}
         className="fixed -z-20 pointer-events-none opacity-50 transition-transform duration-[50ms] ease-linear"
         aria-hidden="true"
-        style={{ transform: `translate3d(${-offset.x * 1.5}px, ${-offset.y * 1.5}px, 0)` }}
+
       />
     </>
   );

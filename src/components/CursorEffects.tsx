@@ -30,6 +30,8 @@ export default function CursorEffects() {
       targetX = e.clientX;
       targetY = e.clientY;
       dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
     };
 
     const onOver = (e: MouseEvent) => {
@@ -41,13 +43,11 @@ export default function CursorEffects() {
       glowX += (targetX - glowX) * 0.08;
       glowY += (targetY - glowY) * 0.08;
       glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0)`;
-      frame = requestAnimationFrame(tick);
+      if (Math.abs(targetX - glowX) > 0.1 || Math.abs(targetY - glowY) > 0.1) frame = requestAnimationFrame(tick);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });
-    frame = requestAnimationFrame(tick);
-
     return () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseover", onOver);

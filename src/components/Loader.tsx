@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const BOOT_SEQUENCE = [
   { text: "Initializing system modules...", delay: 150, progress: 15 },
@@ -9,30 +10,38 @@ const BOOT_SEQUENCE = [
 ];
 
 export default function Loader({ onComplete }: { onComplete: () => void }) {
+  const reduced = usePrefersReducedMotion();
+  const completed = useRef(false);
   const [fading, setFading] = useState(false);
   const [lines, setLines] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
 
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const finish = useCallback(() => {
+    if (completed.current) return;
+    completed.current = true;
+    timers.current.forEach(clearTimeout);
+    setFading(true);
+    timers.current.push(setTimeout(onComplete, reduced ? 0 : 450));
+  }, [onComplete, reduced]);
+
   useEffect(() => {
-    let totalDelay = 0;
-    
-    BOOT_SEQUENCE.forEach((step, index) => {
-      totalDelay += step.delay;
-      
-      setTimeout(() => {
-        setLines(prev => [...prev, step.text]);
-        setProgress(step.progress);
-        
-        // If it's the last step, wait a moment then fade out
-        if (index === BOOT_SEQUENCE.length - 1) {
-          setTimeout(() => {
-            setFading(true);
-            setTimeout(onComplete, 500);
-          }, 300);
-        }
-      }, totalDelay);
-    });
-  }, [onComplete]);
+    const scheduled = timers.current;
+    if (reduced) {
+      timers.current.push(setTimeout(finish, 0));
+    } else {
+      let totalDelay = 0;
+      BOOT_SEQUENCE.forEach((step, index) => {
+        totalDelay += step.delay;
+        timers.current.push(setTimeout(() => {
+          setLines(previous => [...previous, step.text]);
+          setProgress(step.progress);
+          if (index === BOOT_SEQUENCE.length - 1) timers.current.push(setTimeout(finish, 300));
+        }, totalDelay));
+      });
+    }
+    return () => { scheduled.forEach(clearTimeout); };
+  }, [reduced, finish]);
 
   return (
     <div
@@ -54,7 +63,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
             <div className="text-[11px] font-mono text-gray-400 select-none">
               bash — 80×24
             </div>
-            <div className="w-12" /> {/* Spacer for centering */}
+            <button onClick={finish} className="text-[11px] font-mono text-gray-400 hover:text-white focus-visible:text-white transition-colors">Skip</button>
           </div>
 
           {/* Body */}
@@ -66,7 +75,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
 
             <div className="space-y-2 mb-6 sm:mb-8 min-h-[120px] sm:min-h-[140px] text-xs xs:text-sm sm:text-[15px] text-gray-300">
               {lines.map((line, i) => (
-                <div key={i} className="flex items-start">
+                <div key={i} className="flex items-start animate-[heroReveal_0.4s_ease-out_both]">
                   <span className="text-gray-600 mr-2 sm:mr-4 shrink-0 text-[10px] xs:text-xs">[{new Date().toISOString().substring(11, 19)}]</span>
                   <span className="break-words min-w-0">{line}</span>
                 </div>

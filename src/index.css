@@ -231,7 +231,7 @@ html.light .cursor-glow {
 
 .stagger-in {
   opacity: 0;
-  animation: fadeSlideUp 0.65s cubic-bezier(.2,.7,.2,1) forwards;
+  animation: heroReveal 0.85s cubic-bezier(.22,1,.36,1) forwards;
 }
 
 @keyframes floatCard {
@@ -271,4 +271,29 @@ html.light .cursor-glow {
   .cursor-dot {
     display: none;
   }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-motion {
+    position: relative;
+    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 250ms ease-out;
+    transform-style: preserve-3d;
+  }
+  .project-spotlight {
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--accent-soft), transparent 70%);
+    transition: opacity 300ms ease-out;
+  }
+  .project-motion:hover .project-spotlight { opacity: 0.32; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-motion { transform: none !important; }
+  .project-spotlight { display: none; }
+}
+
+@keyframes heroReveal {
+  from { opacity: 0; filter: blur(8px); transform: translateY(22px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
 }

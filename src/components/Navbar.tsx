@@ -3,6 +3,7 @@ import { Menu, X, Moon, Sun } from "lucide-react";
 import { nav, profile } from "../data/portfolio";
 import logo from "../assets/logo.png";
 import Magnetic from "./Magnetic";
+import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 
 export default function Navbar({
   theme,
@@ -11,6 +12,9 @@ export default function Navbar({
   theme: "dark" | "light";
   toggleTheme: () => void;
 }) {
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("#home");
@@ -73,6 +77,7 @@ export default function Navbar({
           : "bg-transparent border-b border-transparent shadow-none"
       }`}
     >
+      <motion.div className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent origin-left" style={{ scaleX: reduced ? scrollYProgress : progress }} aria-hidden="true" />
       <nav className="mx-auto max-w-7xl px-4 sm:px-8 h-16 flex items-center justify-between">
         <a
           href="#home"
@@ -91,9 +96,11 @@ export default function Navbar({
 
         <div ref={navRef} className="relative hidden lg:flex items-center gap-1">
           {pill && (
-            <span
-              className="absolute top-1/2 -translate-y-1/2 h-9 rounded-full bg-surface2 transition-all duration-300 ease-out"
-              style={{ left: pill.left, width: pill.width }}
+            <motion.span
+              className="absolute top-1/2 -translate-y-1/2 h-9 rounded-full bg-surface2"
+              initial={false}
+              animate={{ left: pill.left, width: pill.width }}
+              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 32 }}
               aria-hidden="true"
             />
           )}

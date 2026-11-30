@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from "react";
+import { useRef } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, Mail, FileDown } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon, TwitterIcon } from "./icons/BrandIcons";
 import { profile } from "../data/portfolio";
@@ -6,6 +7,7 @@ import profileImg from "../assets/profile.jpg";
 import resumeFile from "../assets/Sonu_Suman_Ojha_Resume.pdf";
 import Magnetic from "./Magnetic";
 import { usePointerFine } from "../hooks/usePointerFine";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const socialLinks = [
   { href: profile.social.github, label: "GitHub", icon: GithubIcon },
@@ -25,40 +27,29 @@ const DELAY = {
 };
 
 export default function Hero() {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const heroRef = useRef<HTMLElement>(null);
   const isFine = usePointerFine();
+  const reduced = usePrefersReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const photoX = useSpring(useTransform(pointerX, value => value * -14), { stiffness: 70, damping: 22 });
+  const photoY = useSpring(useTransform(pointerY, value => value * -14), { stiffness: 70, damping: 22 });
 
-  useEffect(() => {
-    if (!isFine) return;
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!heroRef.current) return;
-      const rect = heroRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      setMousePos({ x, y });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [isFine]);
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (!isFine || reduced || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    pointerX.set((event.clientX - rect.left) / rect.width * 2 - 1);
+    pointerY.set((event.clientY - rect.top) / rect.height * 2 - 1);
+  };
 
   return (
     <section
       id="home"
       ref={heroRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => { pointerX.set(0); pointerY.set(0); }}
       className="relative w-full flex items-center pt-24 md:pt-0 md:min-h-[100dvh] pb-16 md:pb-0 overflow-hidden bg-[#060913]"
     >
-      {/* Interactive Cinematic Highlight */}
-      {isFine && (
-        <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-1000 ease-out -z-10"
-          style={{
-            background: `radial-gradient(700px circle at ${mousePos.x}px ${mousePos.y}px, rgba(56, 189, 248, 0.08), transparent 45%)`
-          }}
-        />
-      )}
-
       {/* Subtle Grid overlay */}
       <div
         className="absolute inset-0 -z-20 opacity-15"
@@ -156,11 +147,9 @@ export default function Hero() {
         </div>
 
         {/* Right Column: Vivid Profile Photo with Glow Aura */}
-        <div
-          className="w-full md:w-[45%] lg:w-[42%] flex justify-center md:justify-end z-10 relative mt-10 sm:mt-14 md:mt-0 pointer-events-none"
-          style={isFine ? {
-            transform: `translate3d(${(mousePos.x - (typeof window !== 'undefined' ? window.innerWidth : 1000) / 2) * -0.012}px, ${(mousePos.y - (typeof window !== 'undefined' ? window.innerHeight : 800) / 2) * -0.012}px, 0)`
-          } : undefined}
+        <motion.div
+          className="w-full md:w-[45% lg:w-[42%] flex justify-center md:justify-end z-10 relative mt-10 sm:mt-14 md:mt-0 pointer-events-none"
+          style={isFine && !reduced ? { x: photoX, y: photoY } : undefined}
         >
           {/* Background Cosmic Radial Glow behind photo (moved here for responsive alignment) */}
           <div
@@ -184,7 +173,7 @@ export default function Hero() {
             <div className="absolute inset-x-0 bottom-0 h-16 md:h-24 bg-gradient-to-t from-[#060913] to-transparent pointer-events-none" />
             <div className="absolute inset-x-0 top-0 h-10 md:h-12 bg-gradient-to-b from-[#060913]/40 to-transparent pointer-events-none" />
           </div>
-        </div>
+        </motion.div>
 
       </div>
     </section>

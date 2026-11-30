@@ -28,7 +28,7 @@ export default function Skills() {
                   {group.skills.map((s) => (
                     <span
                       key={s}
-                      className="rounded-lg bg-surface2 border border-edge px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-[13px] text-ink transition-all duration-300 group-hover:border-accent3/30 group-hover:text-accent/90"
+                      className="rounded-lg bg-surface2 border border-edge px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-[13px] text-ink transition-all duration-300 group-hover:border-accent3/30 group-hover:text-accent/90 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-sm hover:shadow-accent/10"
                     >
                       {s}
                     </span>

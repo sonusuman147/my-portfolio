@@ -3,6 +3,7 @@ import { GithubIcon } from "./icons/BrandIcons";
 import { projects, type Project } from "../data/portfolio";
 import SectionHeading from "./SectionHeading";
 import Reveal from "./Reveal";
+import ProjectMotion from "./ProjectMotion";
 
 function ProjectLinks({ project }: { project: Project }) {
   return (
@@ -42,7 +43,7 @@ function ProjectLinks({ project }: { project: Project }) {
 function FeaturedCard({ project }: { project: Project }) {
   return (
     <Reveal>
-      <article className="cursor-interactive group rounded-2xl sm:rounded-3xl border border-edge2 bg-surface p-5 xs:p-6 sm:p-8 md:p-10 relative overflow-hidden transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/40">
+      <ProjectMotion><article className="cursor-interactive group rounded-2xl sm:rounded-3xl border border-edge2 bg-surface p-5 xs:p-6 sm:p-8 md:p-10 relative overflow-hidden transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/40">
         <div
           className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-accent/10 blur-[90px] transition-transform duration-500 group-hover:scale-125 pointer-events-none"
           aria-hidden="true"
@@ -88,7 +89,7 @@ function FeaturedCard({ project }: { project: Project }) {
 
           <ProjectLinks project={project} />
         </div>
-      </article>
+      </article></ProjectMotion>
     </Reveal>
   );
 }
@@ -97,7 +98,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   const primaryHref = project.live || project.github;
   return (
     <Reveal delay={(index % 2) * 90}>
-      <article className="cursor-interactive group relative h-full rounded-2xl border border-edge2 bg-surface p-5 sm:p-7 flex flex-col transition-all duration-300 ease-out hover:-translate-y-2 hover:border-accent/50 hover:shadow-xl hover:shadow-accent/5">
+      <ProjectMotion><article className="cursor-interactive group relative h-full rounded-2xl border border-edge2 bg-surface p-5 sm:p-7 flex flex-col transition-all duration-300 ease-out hover:-translate-y-2 hover:border-accent/50 hover:shadow-xl hover:shadow-accent/5">
         <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
           <span className="text-[10px] font-mono text-teal-400/80 font-medium uppercase tracking-[0.12em]">
             {project.category}
@@ -154,7 +155,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         </div>
 
         <ProjectLinks project={project} />
-      </article>
+      </article></ProjectMotion>
     </Reveal>
   );
 }
