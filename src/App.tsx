@@ -16,7 +16,7 @@ import CursorEffects from "./components/CursorEffects";
 import Loader from "./components/Loader";
 
 function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, colorTheme, setColorTheme } = useTheme();
   const [loading, setLoading] = useState(() => {
     // Check if we've already shown the loader in this session
     return sessionStorage.getItem("portfolio_booted") !== "true";
@@ -51,7 +51,7 @@ function App() {
       
       {/* Wrap content in a fade-in div after loading */}
       <div className={`transition-opacity duration-1000 ${loading ? "opacity-0" : "opacity-100"}`}>
-        <Navbar theme={theme} toggleTheme={toggleTheme} />
+        <Navbar theme={theme} toggleTheme={toggleTheme} colorTheme={colorTheme} setColorTheme={setColorTheme} />
         <main>
           <Hero />
           <About />

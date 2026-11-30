@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, Mail, FileDown } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon, TwitterIcon } from "./icons/BrandIcons";
@@ -8,6 +8,8 @@ import resumeFile from "../assets/Sonu_Suman_Ojha_Resume.pdf";
 import Magnetic from "./Magnetic";
 import { usePointerFine } from "../hooks/usePointerFine";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+
+const AuroraOrb = lazy(() => import("./AuroraOrb"));
 
 const socialLinks = [
   { href: profile.social.github, label: "GitHub", icon: GithubIcon },
@@ -148,7 +150,7 @@ export default function Hero() {
 
         {/* Right Column: Vivid Profile Photo with Glow Aura */}
         <motion.div
-          className="w-full md:w-[45% lg:w-[42%] flex justify-center md:justify-end z-10 relative mt-10 sm:mt-14 md:mt-0 pointer-events-none"
+          className="w-full md:w-[45%] lg:w-[42%] flex justify-center md:justify-end z-10 relative mt-10 sm:mt-14 md:mt-0 pointer-events-none"
           style={isFine && !reduced ? { x: photoX, y: photoY } : undefined}
         >
           {/* Background Cosmic Radial Glow behind photo (moved here for responsive alignment) */}
@@ -157,8 +159,10 @@ export default function Hero() {
             style={{ animationDuration: "8s" }}
           />
 
+          {isFine && !reduced && <Suspense fallback={null}><AuroraOrb /></Suspense>}
+
           {/* Portrait Photo */}
-          <div className="relative w-[82%] sm:w-[70%] max-w-[320px] md:w-full md:max-w-[460px] aspect-[4/5] rounded-3xl overflow-hidden border border-slate-700/40 shadow-2xl shadow-sky-500/10 pointer-events-auto">
+          <div className="portrait-frame relative w-[82%] sm:w-[70%] max-w-[320px] md:w-full md:max-w-[460px] aspect-[4/5] rounded-3xl overflow-hidden border border-slate-700/40 shadow-2xl shadow-sky-500/10 pointer-events-auto">
             {/* Ambient Cosmic Background Ring behind portrait */}
             <div className="absolute inset-0 bg-gradient-to-b from-sky-500/15 via-indigo-500/10 to-transparent pointer-events-none" />
 

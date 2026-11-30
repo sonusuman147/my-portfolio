@@ -3,14 +3,20 @@ import { Menu, X, Moon, Sun } from "lucide-react";
 import { nav, profile } from "../data/portfolio";
 import logo from "../assets/logo.png";
 import Magnetic from "./Magnetic";
+import ThemeSelector from "./ThemeSelector";
+import type { ColorTheme } from "../hooks/useTheme";
 import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 
 export default function Navbar({
   theme,
   toggleTheme,
+  colorTheme,
+  setColorTheme,
 }: {
   theme: "dark" | "light";
   toggleTheme: () => void;
+  colorTheme: ColorTheme;
+  setColorTheme: (value: ColorTheme) => void;
 }) {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -121,6 +127,7 @@ export default function Navbar({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <ThemeSelector value={colorTheme} onChange={setColorTheme} />
           <Magnetic strength={6}>
             <button
               onClick={toggleTheme}
