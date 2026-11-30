@@ -175,6 +175,38 @@ export const projects: Project[] = [
     live: "https://skillhub.bolt.host/",
     team: true,
   },
+  {
+    id: "docket",
+    name: "Docket - AI-Powered PDF Query Assistant",
+    category: "Generative AI & Document Intelligence",
+    type: "Full-Stack AI Application",
+    description:
+      "An AI-powered application that lets users upload PDF documents and ask questions grounded in their content.",
+    features: [
+      "PDF document uploading and text extraction",
+      "AI-powered questions and answers",
+      "Document-based responses",
+      "Interactive chat interface",
+    ],
+    tech: ["React", "Vite", "Tailwind CSS", "Node.js", "Express", "OpenAI API"],
+    github: "https://github.com/sonusuman147/pdf-query-assistant",
+  },
+  {
+    id: "ai-for-quality-chatbot",
+    name: "AI for Quality Chatbot",
+    category: "Artificial Intelligence & Chatbot",
+    type: "AI-Powered Chatbot",
+    description:
+      "An intelligent chatbot designed to assist users with quality-related questions, recommendations and problem-solving.",
+    features: [
+      "AI-powered conversational interface",
+      "Quality management guidance",
+      "Context-aware responses",
+      "LLM integration",
+    ],
+    tech: ["Python", "Gradio", "LangChain", "LLM API"],
+    github: "https://github.com/sonusuman147/AI-for-Quality-ChatBot",
+  },
 ];
 
 export type EducationItem = {
