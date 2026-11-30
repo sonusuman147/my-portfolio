@@ -7,6 +7,15 @@ export default function DataBackground() {
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
+    const selectSection = () => {
+      const middle = innerHeight * .5;
+      const section = sections.find(section => section.getBoundingClientRect().bottom > middle);
+      element.dataset.section = section?.id ?? "contact";
+    };
+    selectSection();
+    window.addEventListener("scroll", selectSection, { passive: true });
+    window.addEventListener("resize", selectSection);
     let disposed = false;
     let releaseScene = () => {};
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -14,14 +23,14 @@ export default function DataBackground() {
     const syncMotion = () => {
       generation++;
       element.dataset.paused = String(document.hidden || preference.matches);
-      generation += 1;
+
       releaseScene();
       releaseScene = () => {};
       if (!preference.matches && !document.hidden) void startScene(generation);
     };
 
     async function startScene(version: number) {
-      const THREE = await import("three");
+      const [THREE, { createEnvironment }] = await Promise.all([import("three"), import("./sectionEnvironment")]);
       if (version !== generation || disposed || preference.matches || document.hidden || !element) return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
@@ -101,6 +110,14 @@ export default function DataBackground() {
       const constellation = new THREE.Group();
       constellation.add(new THREE.Points(floatGeometry, material), new THREE.LineSegments(linkGeometry, lineMaterial));
       scene.add(constellation);
+      const home = new THREE.Group();
+      home.add(...scene.children.slice());
+      scene.add(home);
+      const environments = new Map<string, ReturnType<typeof createEnvironment>>();
+      const weights = new Map<string, number>([["home", 1]]);
+      let clickedAt = -10;
+      const reactToClick = () => { clickedAt = elapsed; };
+      window.addEventListener("pointerdown", reactToClick, { passive: true });
       const target = new THREE.Vector2();
       let scroll = 0;
       let frame = 0;
@@ -137,6 +154,28 @@ export default function DataBackground() {
         camera.lookAt(0, -.4 + scroll * .8, -5);
         constellation.rotation.y = Math.sin(elapsed * .04) * .12;
         constellation.position.y = Math.sin(elapsed * .12) * .3;
+        const active = element.dataset.section || "home";
+        if (!weights.has(active)) weights.set(active, 0);
+        if (active !== "home" && !environments.has(active)) {
+          const environment = createEnvironment(active, innerWidth < 768);
+          environments.set(active, environment);
+          scene.add(environment.group);
+        }
+        const colors = [uniforms.primary.value, uniforms.secondary.value, uniforms.tertiary.value];
+        for (const [id, previousWeight] of weights) {
+          const weight = THREE.MathUtils.lerp(previousWeight, id === active ? 1 : 0, .1);
+          weights.set(id, weight);
+          if (id === "home") {
+            home.visible = weight > .005;
+            uniforms.opacity.value = weight * .42;
+            lineMaterial.uniforms.opacity.value = weight * .1;
+          } else {
+            const env = environments.get(id)!;
+            env.group.visible = weight > .005;
+            if (env.group.visible) env.update(elapsed, weight, colors, uniforms.pointer.value, scroll, Math.exp(-3 * (elapsed - clickedAt)));
+          }
+          if (id !== active && weight <= .005) weights.delete(id);
+        }
         renderer.render(scene, camera);
         frame = requestAnimationFrame(draw);
       };
@@ -148,6 +187,8 @@ export default function DataBackground() {
       renderer.domElement.addEventListener("webglcontextlost", lost);
       releaseScene = () => {
         cancelAnimationFrame(frame); observer.disconnect();
+        environments.forEach(env => env.dispose());
+        window.removeEventListener("pointerdown", reactToClick);
         window.removeEventListener("pointermove", move); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", resize);
         renderer.domElement.removeEventListener("webglcontextlost", lost);
         [geometry, lineGeometry, floatGeometry, linkGeometry].forEach(item => item.dispose());
@@ -157,7 +198,7 @@ export default function DataBackground() {
     syncMotion();
     document.addEventListener("visibilitychange", syncMotion);
     preference.addEventListener("change", syncMotion);
-    return () => { disposed = true; releaseScene(); document.removeEventListener("visibilitychange", syncMotion); preference.removeEventListener("change", syncMotion); };
+    return () => { window.removeEventListener("scroll", selectSection); window.removeEventListener("resize", selectSection); disposed = true; releaseScene(); document.removeEventListener("visibilitychange", syncMotion); preference.removeEventListener("change", syncMotion); };
   }, []);
 
   return <div ref={host} className="data-background" aria-hidden="true">
