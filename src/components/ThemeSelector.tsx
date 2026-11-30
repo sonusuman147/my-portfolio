@@ -55,7 +55,7 @@ export default function ThemeSelector({ value, onChange }: {
                 onChange={() => onChange(preset.value)}
                 className="sr-only"
               />
-              <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: preset.color }} aria-hidden="true" />
+              <span className="h-3 w-3 rounded-full shrink-0" style={{ background: preset.color }} aria-hidden="true" />
               <span className="flex-1">{preset.label}</span>
               {value === preset.value && <Check size={14} className="text-accent" aria-hidden="true" />}
             </label>

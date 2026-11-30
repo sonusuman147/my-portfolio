@@ -348,3 +348,50 @@ h1.stagger-in { animation: heroReveal .85s cubic-bezier(.22,1,.36,1) both, gradi
   h1.stagger-in { animation: none; opacity: 1; }
   .aurora-mesh, .project-motion::before, .portrait-frame::after, .btn-glow, h2 { animation: none; }
 }
+
+/* Neon Teal uses the existing shared animations and color consumers. */
+:root[data-color-theme="neon-teal"] {
+  --bg: #080B16;
+  --bg-elevated: #0C1923;
+  --bg-elevated-2: #102733;
+  --accent: #34D399;
+  --accent-2: #22D3EE;
+  --accent-3: #14B8A6;
+  --accent-4: #22D3EE;
+}
+html.light[data-color-theme="neon-teal"] {
+  --bg: #F0FDFA;
+  --bg-elevated: #FFFFFF;
+  --bg-elevated-2: #DCF5EF;
+  --text-muted: #45645D;
+}
+html[data-color-theme="neon-teal"] .portrait-frame {
+  box-shadow: 0 0 28px var(--accent-soft), 0 0 60px var(--accent-2-soft);
+  border-color: var(--accent);
+}
+html[data-color-theme="neon-teal"] #education .timeline-line {
+  background: linear-gradient(var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px var(--accent-soft);
+}
+html[data-color-theme="neon-teal"] #game .text-sky-400 { color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-soft)); }
+html[data-color-theme="neon-teal"] #game .text-fuchsia-400 { color: var(--accent-2); filter: drop-shadow(0 0 8px var(--accent-2-soft)); }
+html[data-color-theme="neon-teal"] #game .from-sky-400 { background-image: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+html[data-color-theme="neon-teal"] #game [class*="border-sky-400"],
+html[data-color-theme="neon-teal"] #game [class*="border-fuchsia-400"] { border-color: var(--accent); }
+html[data-color-theme="neon-teal"] #game [class*="bg-sky-400"],
+html[data-color-theme="neon-teal"] #game [class*="bg-fuchsia-400"] { background-color: var(--accent-soft); box-shadow: 0 0 20px var(--accent-2-soft); }
+html[data-color-theme="neon-teal"] #game span[class*="bg-fuchsia-400"] { background-color: var(--accent-2); }
+html[data-color-theme="neon-teal"] #game span[class*="bg-sky-400"] { background-color: var(--accent); }
+html[data-color-theme="neon-teal"] #game button:hover { border-color: var(--accent-2); }
+html[data-color-theme="neon-teal"] #game .text-slate-300 { color: var(--text); }
+html[data-color-theme="neon-teal"] #home [class*="text-[#38bdf8]"],
+html[data-color-theme="neon-teal"] #projects [class*="text-teal-"] { color: var(--accent); }
+html[data-color-theme="neon-teal"] #home [class*="bg-[#38bdf8]"] { background-color: var(--accent); }
+html[data-color-theme="neon-teal"] #home .animate-pulse { background-image: var(--aurora-gradient); }
+html[data-color-theme="neon-teal"] #home [class*="from-sky-500"] { background-image: linear-gradient(var(--accent-soft), transparent); }
+html[data-color-theme="neon-teal"] #home .btn-glow { box-shadow: 0 8px 28px var(--accent-soft); }
+/* Typed colors interpolate throughout descendants when switching presets. */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #22D3EE; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #8B5CF6; }
+@property --accent-3 { syntax: '<color>'; inherits: true; initial-value: #EC4899; }
+html { transition: --accent .45s ease, --accent-2 .45s ease, --accent-3 .45s ease; }

@@ -7,6 +7,7 @@ export const COLOR_THEMES = [
   { value: "emerald", label: "Emerald", color: "#34D399" },
   { value: "royal-blue", label: "Royal Blue", color: "#818CF8" },
   { value: "crimson", label: "Crimson", color: "#FB7185" },
+  { value: "neon-teal", label: "Neon Teal", color: "linear-gradient(135deg, #34D399, #22D3EE)" },
 ] as const;
 export type ColorTheme = (typeof COLOR_THEMES)[number]["value"];
 

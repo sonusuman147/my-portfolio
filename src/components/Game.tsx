@@ -116,7 +116,7 @@ export default function Game() {
   }
 
   return (
-    <section className="py-14 sm:py-20 md:py-28 border-t border-edge relative overflow-hidden bg-surface/30">
+    <section id="game" className="py-14 sm:py-20 md:py-28 border-t border-edge relative overflow-hidden bg-surface/30">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <Reveal>
           <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
